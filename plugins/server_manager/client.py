@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, TypeVar
 
 import httpx
@@ -103,6 +104,85 @@ class RemoteAgentClient:
             )
 
         return data
+
+    async def download_file(
+        self,
+        path: str,
+        destination: str | Path,
+        *,
+        max_size: int,
+        server_id: str = "",
+    ) -> int:
+        """Stream a protected remote file to a local path without JSON decoding."""
+        headers = {"Authorization": f"Bearer {self._token}"} if self._token else {}
+        url = f"{self._base_url}/api/files/download"
+        target = Path(destination)
+
+        try:
+            async with httpx.AsyncClient(timeout=max(self._timeout, 300)) as client:
+                async with client.stream(
+                    "GET", url, params={"path": path}, headers=headers
+                ) as resp:
+                    if resp.status_code != 200:
+                        raw_body = await resp.aread()
+                        try:
+                            error_body = resp.json()
+                        except ValueError:
+                            error_body = {}
+                        message = (
+                            error_body.get("message")
+                            or error_body.get("detail")
+                            or raw_body.decode("utf-8", errors="replace")[:500]
+                            or f"文件下载失败，HTTP {resp.status_code}"
+                        )
+                        raise ServerManagerError(
+                            code=int(error_body.get("code", resp.status_code)),
+                            message=str(message),
+                            server_id=server_id,
+                        )
+
+                    content_length = resp.headers.get("content-length")
+                    if content_length and int(content_length) > max_size:
+                        raise ServerManagerError(
+                            code=413,
+                            message=f"下载文件超过本地上限 {max_size} 字节",
+                            server_id=server_id,
+                        )
+
+                    size = 0
+                    with target.open("wb") as output:
+                        async for chunk in resp.aiter_bytes():
+                            if not chunk:
+                                continue
+                            size += len(chunk)
+                            if size > max_size:
+                                raise ServerManagerError(
+                                    code=413,
+                                    message=f"下载文件超过本地上限 {max_size} 字节",
+                                    server_id=server_id,
+                                )
+                            output.write(chunk)
+                    return size
+        except ServerManagerError:
+            raise
+        except httpx.ConnectError as exc:
+            raise ServerManagerError(
+                code=503,
+                message=f"无法连接到服务器: {exc}",
+                server_id=server_id,
+            ) from exc
+        except httpx.TimeoutException as exc:
+            raise ServerManagerError(
+                code=504,
+                message=f"请求超时: {exc}",
+                server_id=server_id,
+            ) from exc
+        except httpx.HTTPError as exc:
+            raise ServerManagerError(
+                code=503,
+                message=f"HTTP 文件下载失败: {exc}",
+                server_id=server_id,
+            ) from exc
 
     async def post(
         self,

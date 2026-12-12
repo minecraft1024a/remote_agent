@@ -44,6 +44,12 @@ class ServerManagerConfig(BaseConfig):
             default=30,
             description="HTTP 请求超时（秒）",
         )
+        max_download_size: int = Field(
+            default=104857600,
+            ge=1,
+            le=4294967296,
+            description="将远端文件下载到 MoFox 本机并转发时允许的最大字节数",
+        )
 
     @config_section("servers")
     class ServersSection(SectionBase):

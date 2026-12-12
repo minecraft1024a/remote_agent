@@ -1,0 +1,25 @@
+{
+  "name": "server_file_transfer",
+  "display_name": "远程服务器 QQ 文件传输",
+  "version": "1.0.1",
+  "description": "在受限服务器目录与指定 QQ 群之间上传和下载文件；发远端文件时支持临时 HTTP URL 或小文件 Base64 传输，并在动作描述中动态列出 server_id。",
+  "author": "MoFox Team",
+  "dependencies": {
+    "plugins": ["server_manager", "onebot_adapter"],
+    "components": [
+      "server_manager:service:server_manager",
+      "onebot_adapter:adapter:onebot_adapter"
+    ]
+  },
+  "include": [
+    {"component_type": "action", "component_name": "download_server_file_to_group", "dependencies": ["server_manager:service:server_manager", "onebot_adapter:adapter:onebot_adapter"], "enabled": true},
+    {"component_type": "action", "component_name": "upload_group_file_to_server", "dependencies": ["server_manager:service:server_manager", "onebot_adapter:adapter:onebot_adapter"], "enabled": true}
+  ],
+  "entry_point": "plugin.py",
+  "min_core_version": "1.2.0-rc.2",
+  "api_version": {"plugin_api": "1.0.0", "action_api": "2.0.0", "service_api": "1.0.0"},
+  "python_dependencies": ["httpx"],
+  "dependencies_required": true,
+  "categories": ["tool"],
+  "tags": ["file", "qq", "remote-server", "upload", "download"]
+}

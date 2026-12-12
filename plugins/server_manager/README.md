@@ -26,6 +26,7 @@ enabled = true
 
 [client]
 request_timeout = 30   # HTTP 请求超时（秒）
+max_download_size = 104857600  # 远端文件转发到当前聊天时的最大字节数
 
 [[servers]]
 id = "srv-a"
@@ -77,6 +78,7 @@ token = "与 .env 中 RAS_AUTH_TOKEN 相同"
 | `write_file(server_id, path, content, encoding) -> FileWriteResult` | 写入文件 |
 | `edit_file(server_id, path, edits, encoding) -> FileEditResult` | diff 编辑文件 |
 | `delete_file(server_id, path, recursive) -> FileDeleteResult` | 删除文件/目录 |
+| `download_file(server_id, path, destination) -> FileTransferResult` | 用已配置的 Bearer 凭证下载二进制文件到 MoFox 本机临时路径并返回路径/字节数；默认上限 100 MiB |
 
 ### 终端操作
 

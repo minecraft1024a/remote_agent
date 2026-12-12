@@ -23,6 +23,7 @@ from .models import (
     FileEditResult,
     FileListResult,
     FileReadResult,
+    FileTransferResult,
     FileWriteResult,
     ServerInfo,
     TerminalInfo,
@@ -268,6 +269,22 @@ class ServerManagerService(BaseService):
             model=FileDeleteResult,
         )
         return cast(FileDeleteResult, result)
+
+    async def download_file(
+        self,
+        server_id: str,
+        path: str,
+        destination: str,
+    ) -> FileTransferResult:
+        """Download a remote binary file to a temporary path on the MoFox host."""
+        client = self._get_client(server_id)
+        size = await client.download_file(
+            path,
+            destination,
+            max_size=self._cfg().client.max_download_size,
+            server_id=server_id,
+        )
+        return FileTransferResult(path=path, size=size, uploaded=False)
 
     # ------------------------------------------------------------------
     # 终端操作

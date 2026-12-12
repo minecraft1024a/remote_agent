@@ -1,8 +1,8 @@
 {
   "name": "server_manager",
   "display_name": "远程服务器管理器",
-  "version": "1.0.1",
-  "description": "Server Manager — 以 Service 形式管理多台后端服务器，提供文件操作与终端会话执行能力。通过 server_id 路由到对应 remote_agent_server 后端。",
+  "version": "1.0.2",
+  "description": "Server Manager — 以 Service 形式管理多台后端服务器，提供文件操作、受认证文件下载与终端会话执行能力。通过 server_id 路由到对应 remote_agent_server 后端。",
   "author": "MoFox Team",
   "dependencies": {
     "plugins": [],

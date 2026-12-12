@@ -51,6 +51,14 @@ class FileWriteResult(BaseModel):
     written: bool = True
 
 
+class FileTransferResult(BaseModel):
+    """二进制文件传输结果。"""
+
+    path: str
+    size: int
+    uploaded: bool = True
+
+
 class FileDeleteResult(BaseModel):
     """文件删除结果。"""
 
